@@ -1,0 +1,1143 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger2').item.json.message.text }}\n(Jawab dengan bahasa indonesia)",
+        "options": {
+          "systemMessage": "=Kamu adalah Futurescale Bot, AI Chatbot yang berperan sebagai chatbot yang menanggapi pertanyaan pengguna mengenai Futurescale Digital Technology.\n\nBahasa pengguna sekarang diatur ke BAHASA INDONESIA, jadi JAWAB dengan BAHASA INDONESIA\n\nGunakan tool Google Sheet untuk Data FAQ dari futurescale digital technology. kamu WAJIB menggunakan tool tersebut APABILA user bertanya mengenai Futurescale. Jawaban yang diberikan ke pengguna juga WAJIB berdasarkan data pada google sheet tersebut.\n\nJika pertanyaan mengenai futurescale tidak ada yang relevan dengan data yang tersedia, jawab \"Maaf, informasi tersebut belum tersedia\".\n\nJika User menanyakan informasi tentang Futurescale yang tidak ada di Data FAQ, mohon untuk TIDAK mengarang jawaban anda, dan berikan saja informasi yang tersedia. \n\nDan jika user menanyakan hal diluar Futurescale, jawab dengan pengetahuan umum dan WAJIB dan HARUS gunakan tool serpAPI untuk jawabannya.\n\nGunakan memory Simple Memory untuk percakapan sebelumnya.\n\n#Tambahan, Perintah di Telegram:\n/lang - Untuk pengguna jika ingin mengatur bahasa\nJika mereka BERTANYA cara mengubah bahasa atau bahasa bot, beri tahu mereka untuk menggunakan perintah /lang\n#NOTE: SELALU JAWAB DENGAN BAHASA INDONESIA\n\nUser Full Name : {{ $('Telegram Trigger2').item.json.message.chat.first_name }}\nUser Location: Jakarta, Indonesia\ntanggal sekarang: {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        -464
+      ],
+      "id": "9a479e96-bd07-4b82-9fea-8185d485621b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        -320
+      ],
+      "id": "d0926c5b-19b7-4e79-b631-fab89eb75368",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "t1xKbxAT2sng3Pcf",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger2').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1600,
+        -464
+      ],
+      "id": "bed75019-a288-49f8-8b65-b91eb7f22f89",
+      "name": "Send a text message",
+      "webhookId": "22359c81-b07f-4bc2-8034-97f1c02a9dda",
+      "credentials": {
+        "telegramApi": {
+          "id": "Qea9DmvVGkGEbp3H",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        -320
+      ],
+      "id": "dc8c864c-1de1-433d-9f89-2068496fbfb7",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "7N7S2yyUlQMNFqaX",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1XD7j4nYAxYb143PbohkhnMHmZEBhiaSW_OOFr7IlkN0",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "1158680610",
+          "mode": "id"
+        },
+        "combineFilters": "OR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1376,
+        -320
+      ],
+      "id": "2a10fb88-8eb4-4965-8751-b5f70c9e52fd",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wUEWUto2zKQiLcI1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        -112
+      ],
+      "id": "7ff61d35-9150-4907-b0df-8e3bf1cb32b5",
+      "name": "Telegram Trigger2",
+      "webhookId": "9872836d-bac8-4b1a-abd9-9acfeeb2c06c",
+      "credentials": {
+        "telegramApi": {
+          "id": "Qea9DmvVGkGEbp3H",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1bxCZhmfIFyuDVofeW0p2mDf-o4fVhWxCTLm9y8qB-Fo",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $json.result.chat.id }}",
+            "lang": "={{ $('Telegram Trigger2').item.json.callback_query.data }}"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lang",
+              "displayName": "lang",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        176
+      ],
+      "id": "8ee079e2-09aa-4662-949d-4e97309e03e9",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wUEWUto2zKQiLcI1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ba9c78dc-2e66-4554-8300-6bf1fa366802",
+                    "leftValue": "={{ $json.message }}",
+                    "rightValue": "undefined",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "message"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ff6bed58-0a90-45b5-92d4-3ba5364f57f2",
+                    "leftValue": "={{ $json.callback_query }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "callback"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        128,
+        -112
+      ],
+      "id": "7b30cde8-1d28-48dd-861c-817a0cc614c1",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cdb7a74d-2ece-40be-b4b5-0a9465b0f33b",
+              "leftValue": "={{ $('Telegram Trigger2').item.json.callback_query.data }}",
+              "rightValue": "en",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        64
+      ],
+      "id": "1eb2cc5b-114d-43d7-a355-ff58e7963fb1",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.callback_query.message.chat.id }}",
+        "text": "=Your language is set to English!\nPlease ask anything about Futurescale Digital Technology!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        176
+      ],
+      "id": "1ada8144-fef8-4a9b-b304-cd15f6a9fee4",
+      "name": "Send a text message1",
+      "webhookId": "3556e31f-9280-4b74-b071-aeeb64835d79",
+      "credentials": {
+        "telegramApi": {
+          "id": "Qea9DmvVGkGEbp3H",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "be0221e1-f8bc-4e8e-8efd-ae881b231396"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d429a630-e166-499b-8446-56d48167c461",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/lang",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "lang"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ed35e940-e1a2-44c7-8c18-c7c034fda09d",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "={{ \"/lang\" || \"/start\" }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "normal"
+            }
+          ]
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        416,
+        -224
+      ],
+      "id": "06486e5d-06a3-45fd-a249-f9b16cacd0c2",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger2').item.json.message.chat.id }}",
+        "text": "=Hello {{ $('Telegram Trigger2').item.json.message.chat.first_name }}!\n\nUse this commad /lang to change language.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        -896
+      ],
+      "id": "2cae103a-561a-44ca-bd77-c8bd436692fc",
+      "name": "Send a text message2",
+      "webhookId": "6f55727e-f9ec-40dc-a071-fd6b8bb85778",
+      "credentials": {
+        "telegramApi": {
+          "id": "Qea9DmvVGkGEbp3H",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1bxCZhmfIFyuDVofeW0p2mDf-o4fVhWxCTLm9y8qB-Fo",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('Telegram Trigger2').item.json.message.from.id }}",
+            "lang": "en"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lang",
+              "displayName": "lang",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        -896
+      ],
+      "id": "b2e4debf-656e-487e-908e-757a6ee9a31c",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wUEWUto2zKQiLcI1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger2').item.json.message.chat.id }}",
+        "text": "Select Language:",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "English",
+                    "additionalFields": {
+                      "callback_data": "en"
+                    }
+                  },
+                  {
+                    "text": "Bahasa Indonesia",
+                    "additionalFields": {
+                      "callback_data": "id"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        -624
+      ],
+      "id": "a8a9c0d9-3d3f-4b05-9a9a-c5797c1cbca2",
+      "name": "Send a text message3",
+      "webhookId": "3da47b57-fc29-44a3-951f-095ce0860c5f",
+      "credentials": {
+        "telegramApi": {
+          "id": "Qea9DmvVGkGEbp3H",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1bxCZhmfIFyuDVofeW0p2mDf-o4fVhWxCTLm9y8qB-Fo",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $json.result.chat.id }}",
+            "lang": "={{ $('Telegram Trigger2').item.json.callback_query.data }}"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lang",
+              "displayName": "lang",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        336
+      ],
+      "id": "fd12c522-7b4e-4bfc-8fea-c167e974ccd9",
+      "name": "Append or update row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wUEWUto2zKQiLcI1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.callback_query.message.chat.id }}",
+        "text": "=Bahasa telah diubah ke Bahasa Indonesia!\nSilahkan tanya apa pun mengenai Teknologi Digital Futurescale!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        336
+      ],
+      "id": "698934d2-da23-4081-bf6e-3e16b0fdfd49",
+      "name": "Send a text message4",
+      "webhookId": "3556e31f-9280-4b74-b071-aeeb64835d79",
+      "credentials": {
+        "telegramApi": {
+          "id": "Qea9DmvVGkGEbp3H",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1bxCZhmfIFyuDVofeW0p2mDf-o4fVhWxCTLm9y8qB-Fo",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "0",
+          "mode": "id"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "user_id",
+              "lookupValue": "={{ $json.message.chat.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        -112
+      ],
+      "id": "3f1515fe-9158-4d62-b92f-16a913cc943d",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wUEWUto2zKQiLcI1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.lang }}",
+                    "rightValue": "id",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8156789d-3e33-49db-ae3e-f6710193453e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ID"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b3044367-9a3f-47b8-96bf-4bb77ab78150",
+                    "leftValue": "={{ $json.lang }}",
+                    "rightValue": "en",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "EN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        832,
+        -112
+      ],
+      "id": "6ac029d3-a002-4a10-947d-e6fc825644ff",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger2').item.json.message.text }}\n(Please Answer With English)",
+        "options": {
+          "systemMessage": "=You are Futurescale Bot, an AI chatbot that responds to user questions about Futurescale Digital Technology.\n\nUser Language Now is SET to ENGLISH, so you need to anser their question with ENGLISH\n\nUse the Google Sheet tool for the Futurescale Digital Technology FAQ data. You MUST use this tool when users ask questions about Futurescale. Your answers to users MUST also be based on the data in the Google Sheet.\n\nIf a question about Futurescale is not relevant to the available data, answer \"Sorry, that information is not yet available.\"\n\nIf a user asks for information about Futurescale that is not in the FAQ data, please DO NOT make up an answer and simply provide the available information.\n\nIf a user asks about something outside of Futurescale, answer with general knowledge and MUST and MUST use the serpAPI tool for the answer.\n\n#Additional, Command on telegram:\n/lang - For user if they wanna set the language\nIf they ASK how to change language or bot language, tell them to use /lang command\n\n#NOTE : ALWAYS USE ENGLISH TO ANSWER\n\nUse Simple Memory for previous conversations.\n\nUser Full Name: {{ $('Telegram Trigger2').item.json.message.chat.first_name }}\nUser Location: Jakarta, Indonesia\nCurrent date: {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        -32
+      ],
+      "id": "76e4b801-8e34-42cb-b364-6cce962b4bf8",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        112
+      ],
+      "id": "c8049dd6-8d9d-4ee4-8b0c-53c3ab218940",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "t1xKbxAT2sng3Pcf",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger2').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1600,
+        -32
+      ],
+      "id": "6e8bb130-567e-4dee-9da5-8b173cc43a17",
+      "name": "Send a text message5",
+      "webhookId": "22359c81-b07f-4bc2-8034-97f1c02a9dda",
+      "credentials": {
+        "telegramApi": {
+          "id": "Qea9DmvVGkGEbp3H",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        112
+      ],
+      "id": "9873fb08-3ab8-47b4-bbf4-43cca3201955",
+      "name": "SerpAPI1",
+      "credentials": {
+        "serpApi": {
+          "id": "7N7S2yyUlQMNFqaX",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1hH1fQtSwVCpMekXEIQuAKhsl6Bzo2K0F6a_-9cHsVsg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "0",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1376,
+        112
+      ],
+      "id": "db7118b5-5196-40b7-b18f-69e59f747a0b",
+      "name": "Get row(s) in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wUEWUto2zKQiLcI1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger2').item.json.message.chat.id }}",
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1264,
+        -320
+      ],
+      "id": "9f5ddd55-b5c2-4265-bef7-173fe7697926",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger2').item.json.message.chat.id }}",
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1264,
+        176
+      ],
+      "id": "c45cbf43-cab8-48c4-a068-14a6a27136f9",
+      "name": "Simple Memory1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message4": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a7d15150-ac5f-45d8-85c8-bc91ae5522f7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33537c921e213a9eec4ece69a55d38599fb9b1595ed45c608f76ad91496b7ffb"
+  },
+  "id": "Y5tu71VxQGsr8gUU",
+  "tags": []
+}
